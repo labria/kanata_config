@@ -1607,7 +1607,10 @@
             const keyCount = config.defsrc.length;
             let suggestedLayout = 'ansi-full'; // default fallback
 
-            if (keyCount <= 62) {
+            if (config.defsrc.includes('fn')) {
+                // 'fn' only exists on Apple laptop keyboards
+                suggestedLayout = 'macbook-pro';
+            } else if (keyCount <= 62) {
                 suggestedLayout = 'ansi-60';
             } else if (keyCount <= 90) {
                 suggestedLayout = 'ansi-tkl';

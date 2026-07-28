@@ -140,6 +140,39 @@ test.describe('Layout Selection Modal', () => {
     expect(selectedValue).toBe('ansi-60');
   });
 
+  test('should suggest MacBook Pro layout for config with fn key', async ({ page }) => {
+    // macbook-example.kbd is a minimal MacBook Pro config: 77 keys including
+    // 'fn', which only exists on Apple laptop keyboards
+    const fileChooserPromise = page.waitForEvent('filechooser');
+    await page.click('text=Load Config');
+    const fileChooser = await fileChooserPromise;
+    const testConfigPath = path.join(__dirname, '..', 'macbook-example.kbd');
+    await fileChooser.setFiles(testConfigPath);
+
+    // Wait for modal
+    await page.waitForSelector('#layoutSelectionModal.active');
+
+    // The fn key should trigger the macbook-pro suggestion (not ansi-tkl,
+    // which the 77-key count alone would suggest)
+    const dropdown = page.locator('#layoutSelectionDropdown');
+    const selectedValue = await dropdown.inputValue();
+    expect(selectedValue).toBe('macbook-pro');
+
+    // Apply and verify all 77 keys render
+    await page.click('#layoutSelectionModal button:has-text("Apply Layout")');
+    await page.waitForFunction(() => {
+      const modal = document.getElementById('layoutSelectionModal');
+      return !modal.classList.contains('active');
+    });
+
+    const keyCount = await page.locator('.layer-section').first().locator('.key').count();
+    expect(keyCount).toBe(77);
+
+    // Verify the config's base layer loaded
+    const layerNames = await page.locator('.layer-title').allTextContents();
+    expect(layerNames).toContain('base');
+  });
+
   test('should not show layout selection modal when loading config with layout data', async ({ page }) => {
     // First, create a sample config (which has layout data)
     await page.click('text=Load Sample');

@@ -278,6 +278,23 @@ test.describe('Kanata Visualizer - Key Mapping Types', () => {
     expect(ansiFullKeyCount).toBeGreaterThan(ansi60KeyCount);
   });
 
+  test('should render MacBook Pro layout with 77 keys', async ({ page }) => {
+    const layoutSelector = page.locator('#layoutSelector');
+
+    await layoutSelector.selectOption('macbook-pro');
+    await page.waitForTimeout(500);
+
+    // MacBook Pro layout has exactly 77 keys
+    const keyCount = await page.locator('.layer-section').first().locator('.key').count();
+    expect(keyCount).toBe(77);
+
+    // defsrc should include MacBook-specific keys
+    const defsrc = await page.evaluate(() => state.config.defsrc);
+    expect(defsrc).toContain('fn');
+    expect(defsrc).toContain('up');
+    expect(defsrc).not.toContain('menu'); // no menu key on Apple keyboards
+  });
+
   test('should validate config structure', async ({ page }) => {
     // Load sample config
     const config = await page.evaluate(() => state.config);
